@@ -1,0 +1,451 @@
+#Begin with data download and processing
+#Data download using SRA and wget 
+
+(base) yossra_bioinformatics@hackbio:~/Jessica$  wget 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ #Unzip the file 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ gunzip 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ #Shorten the name and save it n a folder called refgen as A_thaliana
+(base) yossra_bioinformatics@hackbio:~/Jessica$ ls refgen
+A_thaliana.fa  
+
+#Perform QC and Trimming 
+#First check that the data was downloaded correctly 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ ls -lh raw_fastq/
+total 5.3G
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 1.9G Sep 27 15:24 SRR12808497.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 525M Sep 27 15:25 SRR12808498.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 660M Sep 27 15:26 SRR12808499.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 656M Sep 27 15:16 SRR12808527.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 955M Sep 27 15:18 SRR12808528.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 640M Sep 27 15:19 SRR12808529.fastq.gz  
+
+#Perform Quality control and check if it happened successfully
+
+Analysis complete for SRR12808529.fastq.gz
+QC completed. Results saved in qc/ directory.
+(base) yossra_bioinformatics@hackbio:~/Jessica$ ls -lh qc
+total 3.1M
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 240K Sep 27 15:50 SRR12808497_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 281K Sep 27 15:50 SRR12808497_fastqc.zip
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 236K Sep 27 15:52 SRR12808498_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 272K Sep 27 15:52 SRR12808498_fastqc.zip
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 234K Sep 27 15:54 SRR12808499_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 267K Sep 27 15:54 SRR12808499_fastqc.zip
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 229K Sep 27 15:56 SRR12808527_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 262K Sep 27 15:56 SRR12808527_fastqc.zip
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 246K Sep 27 15:58 SRR12808528_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 289K Sep 27 15:58 SRR12808528_fastqc.zip
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 246K Sep 27 16:00 SRR12808529_fastqc.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 289K Sep 27 16:00 SRR12808529_fastqc.zip
+
+#Perform trimming and check if it happened successfully
+(base) yossra_bioinformatics@hackbio:~/Jessica$ ls -lh trim/
+total 5.4G
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 221K Sep 27 16:17 SRR12808497_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 1.9G Sep 27 16:17 SRR12808497_trim.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 217K Sep 27 16:18 SRR12808498_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 549M Sep 27 16:18 SRR12808498_trim.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 217K Sep 27 16:20 SRR12808499_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 691M Sep 27 16:20 SRR12808499_trim.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 217K Sep 27 16:21 SRR12808527_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 682M Sep 27 16:21 SRR12808527_trim.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 218K Sep 27 16:23 SRR12808528_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 981M Sep 27 16:23 SRR12808528_trim.fastq.gz
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 217K Sep 27 16:24 SRR12808529_report.html
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 642M Sep 27 16:24 SRR12808529_trim.fastq.gz
+
+
+#Next step is to run STAR on the ref genome after downloading it using wget 
+(base) yossra_bioinformatics@hackbio:~/Jessica/refgen$ STAR --runMode genomeGenerate --genomeDir genomeIndex --genomeFastaFiles A_thaliana.fa --runThreadN 8 --genomeSAindexNbases 12 
+/usr/lib/rna-star/bin/STAR-avx2 --runMode genomeGenerate --genomeDir genomeIndex --genomeFastaFiles A_thaliana.fa --runThreadN 8 --genomeSAindexNbases 12 STAR version: 2.7.10a compiled: 2022-01-16T16:35:44+00:00 <place not set in Debian package>
+Sep 27 17:28:11 ..... started STAR run
+Sep 27 17:31:38 ... writing Suffix Array to disk ... Sep 27 17:31:39 ... writing SAindex to disk Sep 27 17:31:39 ..... finished successfully
+
+#STAR has finished building the genome index successfully.
+
+#Now to make a script to run STAR on the trimmed files
+#My script
+#!/bin/bash # STAR alignment for trimmed reads # Create output directory mkdir -p mapped # Loop through trimmed FASTQ files for infile in trim/*_trim.fastq.gz; do # Get sample name (strip extension) outfile=$(basename "$infile" _trim.fastq.gz) STAR --genomeDir refgen/genomeIndex --readFilesIn $infile --readFilesCommand zcat --outFileNamePrefix mapped/$outfile --outSAMtype BAM SortedByCoordinate --outSAMattributes All done
+
+base) yossra_bioinformatics@hackbio:~/Jessica$ ls -lh mapped/*.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 2.1G Sep 27 20:40 mapped/SRR12808497_Aligned.sortedByCoord.out.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 609M Sep 27 20:57 mapped/SRR12808498_Aligned.sortedByCoord.out.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 758M Sep 27 21:15 mapped/SRR12808499_Aligned.sortedByCoord.out.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 742M Sep 27 21:30 mapped/SRR12808527_Aligned.sortedByCoord.out.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 1.1G Sep 27 21:59 mapped/SRR12808528_Aligned.sortedByCoord.out.bam
+-rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 813M Sep 27 22:38 mapped/SRR12808529_Aligned.sortedByCoord.out.bam
+
+#Index the BAM files and save them in a file called genomeIndex
+(base) yossra_bioinformatics@hackbio:~/Jessica/refgen$ ls genomeIndex/
+chrLength.txt  chrNameLength.txt  chrName.txt  chrStart.txt  Genome  genomeParameters.txt  Log.out  SA  SAindex
+
+#Carry out feature counts by first downloading and unzipping the annotation file 
+
+
+(base) yossra_bioinformatics@hackbio:~/Jessica$ wget https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-62/gff3/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.62.gff3.gz
+--2025-09-28 00:47:14--  https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/release-62/gff3/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.62.gff3.gz
+Resolving ftp.ensemblgenomes.ebi.ac.uk (ftp.ensemblgenomes.ebi.ac.uk)... 193.62.193.161
+Connecting to ftp.ensemblgenomes.ebi.ac.uk (ftp.ensemblgenomes.ebi.ac.uk)|193.62.193.161|:443... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 9562974 (9.1M) [application/x-gzip]
+Saving to: ‘Arabidopsis_thaliana.TAIR10.62.gff3.gz’
+
+Arabidopsis_thaliana.TAIR10.62.gff3.gz  100%[===============================================================================>]   9.12M  19.3MB/s    in 0.5s    
+
+2025-09-28 00:47:15 (19.3 MB/s) - ‘Arabidopsis_thaliana.TAIR10.62.gff3.gz’ saved [9562974/9562974]
+
+(base) yossra_bioinformatics@hackbio:~/Jessica$ gunzip Arabidopsis_thaliana.TAIR10.62.gff3.gz 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ ls
+Arabidopsis_thaliana.TAIR10.62.gff3  fastp.json  IGV  mapped  mapscript.sh  qc  qcscript.sh  raw_fastq  rawfastq.sh  refgen  trim  trim.sh
+(base) yossra_bioinformatics@hackbio:~/Jessica$ #Move the file into a folder called counts and shorten the name file 
+(base) yossra_bioinformatics@hackbio:~/Jessica$ mkdir Counts
+(base) yossra_bioinformatics@hackbio:~/Jessica$ mv Arabidopsis_thaliana.TAIR10.62.gff3 Counts/
+(base) yossra_bioinformatics@hackbio:~/Jessica$ cd Counts/
+(base) yossra_bioinformatics@hackbio:~/Jessica/Counts$ mv Arabidopsis_thaliana.TAIR10.62.gff3 A.thaliana.gff3
+(base) yossra_bioinformatics@hackbio:~/Jessica/Counts$ ls
+A.thaliana.gff3
+
+
+#Perform Feature Counts
+================================ Running ==================================\\ || || || Load annotation file A.thaliana.gff3 ... || || Features : 27655 || || Meta-features : 27655 || || Chromosomes/contigs : 7 || || || || Process BAM file SRR12808497_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 64672598 || || Successfully assigned alignments : 21578977 (33.4%) || || Running time : 0.79 minutes || || || || Process BAM file SRR12808498_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 22462925 || || Successfully assigned alignments : 5666028 (25.2%) || || Running time : 0.27 minutes || || || || Process BAM file SRR12808499_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 27652838 || || Successfully assigned alignments : 7814750 (28.3%) || || Running time : 0.35 minutes || || || || Process BAM file SRR12808527_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 26614102 || || Successfully assigned alignments : 7933953 (29.8%) || || Running time : 0.30 minutes || || || || Process BAM file SRR12808528_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 31342220 || || Successfully assigned alignments : 11729391 (37.4%) || || Running time : 0.40 minutes || || || || Process BAM file SRR12808529_Aligned.sortedByCoord.out.bam... || || Single-end reads are included. || || Total alignments : 23067882 || || Successfully assigned alignments : 5120085 (22.2%) || || Running time : 0.32 minutes || || || || Write the final count table. || || Write the read assignment summary. || || || || Summary of counting results can be found in file "counts.txt.summary" || || || \\============================================================================// (base) yossra_bioinformatics@hackbio:~/Jessica/Counts$ ls -lh counts.txt -rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 1.6M Sep 28 01:20 counts.txt (base) yossra_bioinformatics@hackbio:~/Jessica/Counts$ ls A.thaliana.gff3 counts.txt counts.txt.summary (base) yossra_bioinformatics@hackbio:~/Jessica/Counts$ ls -lh counts.txt.summary -rw-rw-r-- 1 yossra_bioinformatics yossra_bioinformatics 886 Sep 28 01:20 counts.txt.summary (base) yossra_bioinformatics@hackbio:~/Jessica/Counts$
+
+Files generated
+
+counts.txt (1.6 MB) - main count table.
+
+Rows = 27,655 genes (Features : 27655).
+
+Columns = BAM files (your 6 samples).
+
+Each cell = number of reads assigned to that gene in that sample.
+
+counts.txt.summary (886 bytes) - summary of read assignment.
+
+Shows total alignments vs successfully assigned reads per BAM file.
+
+Example from my log:
+
+SRR12808497: 64,672,598 total alignments, 21,578,977 assigned (33.4%)
+
+SRR12808528: 31,342,220 total, 11,729,391 assigned (37.4%)
+
+
+#Next is to load counts.txt and create a metadata.tsv and load both into R for differential expression analysis.
+
+> # Load counts from counts.txt
+> counts <- read.delim("counts.txt", header=TRUE, row.names=1, comment.char="#")
+> 
+> # Extract only the actual count columns (skip metadata)
+> count_matrix <- counts[,6:ncol(counts)]
+> 
+> # Load metadata from metadata.tsv
+> meta <- read.delim("metadata.tsv", header=TRUE, stringsAsFactors=TRUE)
+> # Read counts
+> counts <- read.delim("counts.txt", header=TRUE, row.names=1, comment.char="#")
+> 
+> # Extract only the count columns (featureCounts usually has first 5 columns as metadata)
+> count_matrix <- counts[,6:ncol(counts)]
+> 
+> # Read metadata
+> meta <- read.delim("metadata.tsv", header=TRUE, stringsAsFactors=TRUE)
+> 
+> # Check first few rows
+> head(count_matrix)
+               ...IGV.SRR12808497_Aligned.sortedByCoord.out.bam ...IGV.SRR12808498_Aligned.sortedByCoord.out.bam
+gene:AT1G01010                                               71                                               42
+gene:AT1G01020                                               12                                               54
+gene:AT1G01030                                                0                                               34
+gene:AT1G01040                                             1458                                              182
+gene:AT1G01050                                              156                                               34
+gene:AT1G01060                                                0                                                1
+               ...IGV.SRR12808499_Aligned.sortedByCoord.out.bam ...IGV.SRR12808527_Aligned.sortedByCoord.out.bam
+gene:AT1G01010                                               48                                               28
+gene:AT1G01020                                               48                                              117
+gene:AT1G01030                                                9                                               29
+gene:AT1G01040                                              322                                              995
+gene:AT1G01050                                              132                                              291
+gene:AT1G01060                                                2                                               19
+               ...IGV.SRR12808528_Aligned.sortedByCoord.out.bam ...IGV.SRR12808529_Aligned.sortedByCoord.out.bam
+gene:AT1G01010                                               18                                               64
+gene:AT1G01020                                              195                                               46
+gene:AT1G01030                                               58                                                8
+gene:AT1G01040                                              848                                              430
+gene:AT1G01050                                              490                                              133
+gene:AT1G01060                                               30                                                0
+> head(meta)
+                                            Sample  Condition
+1 ...IGV.SRR12808497_Aligned.sortedByCoord.out.bam UV treated
+2 ...IGV.SRR12808498_Aligned.sortedByCoord.out.bam UV treated
+3 ...IGV.SRR12808499_Aligned.sortedByCoord.out.bam UV treated
+4 ...IGV.SRR12808527_Aligned.sortedByCoord.out.bam    Control
+5 ...IGV.SRR12808528_Aligned.sortedByCoord.out.bam    Control
+6 ...IGV.SRR12808529_Aligned.sortedByCoord.out.bam    Control
+> all(colnames(count_matrix) == meta$Sample)
+[1] TRUE
+
+> #Create DESeq2 data set
+> library(DESeq2)
+> 
+> dds <- DESeqDataSetFromMatrix(countData = count_matrix,
++                               colData = meta,
++                               design = ~ Condition)
+  Note: levels of factors in the design contain characters other than
+  letters, numbers, '_' and '.'. It is recommended (but not required) to use
+  only letters, numbers, and delimiters '_' or '.', as these are safe characters
+  for column names in R. [This is a message, not a warning or an error]
+> 
+> dds  # quick preview
+class: DESeqDataSet 
+dim: 27655 6 
+metadata(1): version
+assays(1): counts
+rownames(27655): gene:AT1G01010 gene:AT1G01020 ... gene:ATCG01300 gene:ATCG01310
+rowData names(0):
+colnames(6): ...IGV.SRR12808497_Aligned.sortedByCoord.out.bam
+  ...IGV.SRR12808498_Aligned.sortedByCoord.out.bam ... ...IGV.SRR12808528_Aligned.sortedByCoord.out.bam
+  ...IGV.SRR12808529_Aligned.sortedByCoord.out.bam
+colData names(2): Sample Condition
+> # Run DESeq2
+> dds <- DESeq(dds)
+estimating size factors
+  Note: levels of factors in the design contain characters other than
+  letters, numbers, '_' and '.'. It is recommended (but not required) to use
+  only letters, numbers, and delimiters '_' or '.', as these are safe characters
+  for column names in R. [This is a message, not a warning or an error]
+estimating dispersions
+gene-wise dispersion estimates
+mean-dispersion relationship
+  Note: levels of factors in the design contain characters other than
+  letters, numbers, '_' and '.'. It is recommended (but not required) to use
+  only letters, numbers, and delimiters '_' or '.', as these are safe characters
+  for column names in R. [This is a message, not a warning or an error]
+final dispersion estimates
+fitting model and testing
+> 
+> # Extract results
+> res <- results(dds)
+> 
+> # Quick look at results
+> head(res)
+log2 fold change (MLE): Condition UV.treated vs Control 
+Wald test p-value: Condition UV.treated vs Control 
+DataFrame with 6 rows and 6 columns
+                baseMean log2FoldChange     lfcSE       stat    pvalue      padj
+               <numeric>      <numeric> <numeric>  <numeric> <numeric> <numeric>
+gene:AT1G01010  48.30986       0.300518  0.995690  0.3018190 0.7627900  0.878857
+gene:AT1G01020  74.16875      -0.941104  0.938051 -1.0032549 0.3157379  0.526676
+gene:AT1G01030  23.24765      -0.163504  1.646363 -0.0993124 0.9208902  0.965272
+gene:AT1G01040 560.37227      -0.605096  0.372718 -1.6234671 0.1044896  0.254990
+gene:AT1G01050 174.37180      -1.381883  0.566473 -2.4394492 0.0147097  0.059530
+gene:AT1G01060   6.56841      -3.152427  2.607631 -1.2089237 0.2266922  0.423419
+> summary(res)
+
+out of 23565 with nonzero total read count
+adjusted p-value < 0.1
+LFC > 0 (up)       : 3329, 14%
+LFC < 0 (down)     : 2217, 9.4%
+outliers [1]       : 243, 1%
+low counts [2]     : 4074, 17%
+(mean count < 4)
+[1] see 'cooksCutoff' argument of ?results
+[2] see 'independentFiltering' argument of ?results
+
+> # ========================== Volcano Plot ==========================
+> upregulated <- subset(res, padj < 0.05 & log2FoldChange > 2)
+> downregulated <- subset(res, padj < 0.05 & log2FoldChange < -2)
+> 
+> plot(res$log2FoldChange, -log10(res$padj), pch=19, cex=0.25, col='grey',
++      xlab="Log2 Fold Change", ylab="-log10 adj p-value", main="Volcano Plot")
+> abline(v=c(-2,2), h=-log10(0.05), lty=2, col="red")
+> points(upregulated$log2FoldChange, -log10(upregulated$padj), col="salmon", pch=19, cex=0.35)
+> points(downregulated$log2FoldChange, -log10(downregulated$padj), col="lightblue", pch=19, cex=0.35)
+> 
+> # ========================== Heatmap with Condition Colors ==========================
+> degs <- count_matrix[c(rownames(upregulated), rownames(downregulated)), ]
+> 
+> # Annotation for samples
+> ann_col <- data.frame(Condition = meta$Condition)
+> rownames(ann_col) <- meta$Sample
+> ann_colors <- list(Condition = c("Control"="lightblue", "UV treated"="salmon"))
+> 
+> pheatmap(degs,
++          cluster_rows = TRUE,
++          cluster_cols = TRUE,
++          scale = "row",
++          show_rownames = FALSE,
++          show_colnames = TRUE,
++          annotation_col = ann_col,
++          annotation_colors = ann_colors,
++          main = "Top DE Genes Heatmap with Condition")
+> 
+> # ========================== Export Results ==========================
+> write.csv(upregulated, "upregulated.csv")
+> write.csv(downregulated, "downregulated.csv")
+> write.csv(count_matrix, "raw_counts.csv")
+
+
+Understanding and Interpretation of Results 
+
+Total genes analyzed: ~27,655
+
+Upregulated genes: 3,329 (14% of expressed genes)
+
+Downregulated genes: 2,217 (9.4%)
+
+Genes with low counts or outliers were filtered automatically.
+
+Volcano plot: visually separates significant DE genes; upregulated (salmon), downregulated (light blue).
+
+Heatmap: shows clusters of top DE genes with clear separation between Control and UV-treated samples.
+
+Interpretation: UV treatment induces transcriptional changes in Arabidopsis. The significant DE genes are likely involved in UV stress response, DNA repair, and protective pathways.
+
+List of Top 100 Differentially Expressed Genes
+
+Code used:top100 <- res[order(res$padj, -abs(res$log2FoldChange)), ][1:100, ]
+write.csv(top100, "top100_DE_genes.csv")
+
+Results
+gene:AT4G20830	7065.317639	6.088156306	0.1902414993	32.0022515	1.01E-224	1.95E-220																			
+gene:AT2G38470	5133.904004	7.240970408	0.2425860921	29.84907479	9.02E-196	8.69E-192																			
+gene:AT4G20835	6436.933054	6.049206128	0.2029529244	29.80595695	3.27E-195	2.10E-191																			
+gene:AT3G26830	4929.440291	9.947870163	0.3381786166	29.41602359	3.43E-190	1.65E-186																			
+gene:AT1G05680	2889.956044	7.076995727	0.2570368251	27.53300319	7.07E-167	2.72E-163																			
+gene:AT2G41105	5115.841853	6.029846375	0.2232961253	27.00381105	1.33E-160	4.28E-157																			
+gene:AT2G18193	3597.516323	9.99887429	0.371980401	26.88011052	3.75E-159	1.03E-155																			
+gene:AT4G02380	3147.12293	6.450532891	0.2471580771	26.09881484	3.76E-150	9.05E-147																			
+gene:AT1G19180	3774.363794	5.748516856	0.2223065456	25.8585137	1.95E-147	4.17E-144																			
+gene:AT2G47000	5461.113993	6.354027823	0.2463043394	25.79746601	9.47E-147	1.82E-143																			
+gene:AT2G41100	9320.021601	5.84265297	0.2351119463	24.8505151	2.55E-136	4.47E-133																			
+gene:AT1G72520	2261.315226	9.41089468	0.3839325766	24.51184206	1.10E-132	1.77E-129																			
+gene:AT1G02930	2230.099432	7.177198665	0.2989252861	24.01000852	2.19E-127	3.24E-124																			
+gene:AT3G63380	1954.377876	7.690557319	0.3247411115	23.68211799	5.51E-124	7.58E-121																			
+gene:AT1G80840	2507.667227	6.810013281	0.2896351619	23.51238447	3.05E-122	3.91E-119																			
+gene:AT3G22370	2255.288622	6.027920001	0.2594356839	23.23473745	2.03E-119	2.44E-116																			
+gene:AT4G37370	1711.124104	7.926379967	0.3429840709	23.11005274	3.67E-118	4.15E-115																			
+gene:AT4G02520	2653.798731	5.496970279	0.2404626363	22.85997677	1.16E-115	1.24E-112																			
+gene:AT3G28580	3093.955605	10.91211595	0.4845051249	22.52218892	2.52E-112	2.55E-109																			
+gene:AT5G13210	1465.641112	8.013343123	0.365175211	21.94383102	9.92E-107	9.55E-104																			
+gene:AT1G17750	1279.39848	6.527449884	0.3019049556	21.62087692	1.14E-103	1.05E-100																			
+gene:AT4G15760	1459.150167	5.154241991	0.2415033312	21.34232255	4.60E-101	4.02E-98																			
+gene:AT4G16680	1710.817626	6.557140867	0.3097556665	21.16875195	1.85E-99	1.55E-96																			
+gene:AT1G19020	1357.383251	6.802978819	0.3258789765	20.87578306	8.89E-97	7.13E-94																			
+gene:AT4G17500	1297.490611	6.245496273	0.3014224832	20.72007438	2.28E-95	1.76E-92																			
+gene:AT4G33050	2213.930163	6.587196115	0.3180046271	20.71415179	2.58E-95	1.91E-92																			
+gene:AT5G43450	2947.626947	6.229684416	0.3020435323	20.62512105	1.63E-94	1.16E-91																			
+gene:AT1G01480	1401.688878	8.442929958	0.4101495272	20.58500473	3.74E-94	2.57E-91																			
+gene:AT5G26340	1686.667631	6.121708061	0.2985756803	20.50303646	2.02E-93	1.34E-90																			
+gene:AT1G05675	2143.669261	10.52297139	0.5141576039	20.46643152	4.29E-93	2.75E-90																			
+gene:AT4G11280	2855.933706	4.635837287	0.2270611772	20.41668833	1.19E-92	7.38E-90																			
+gene:AT3G50930	3913.432156	7.047722836	0.3472129344	20.29798471	1.34E-91	8.06E-89																			
+gene:AT3G13080	9289.088379	4.386047499	0.2200131845	19.93538482	2.01E-88	1.17E-85																			
+gene:AT2G40140	2528.230575	3.978869552	0.2053044393	19.38033861	1.13E-83	6.40E-81																			
+gene:AT5G08790	2335.708837	4.485560733	0.2317973359	19.3512178	1.99E-83	1.09E-80																			
+gene:AT5G25250	1118.457309	8.725208166	0.454280417	19.20665703	3.26E-82	1.74E-79																			
+gene:AT4G36500	1183.409452	6.264598	0.3267882742	19.17020436	6.57E-82	3.42E-79																			
+gene:AT4G01870	2490.493283	4.744292938	0.2487230287	19.07460264	4.11E-81	2.08E-78																			
+gene:AT3G55980	2629.404535	4.124147127	0.2166603713	19.03507828	8.74E-81	4.31E-78																			
+gene:AT3G23250	996.6718439	8.635649837	0.4540803036	19.01789126	1.21E-80	5.84E-78																			
+gene:AT4G12720	1322.643653	4.777914951	0.2527999785	18.89998163	1.14E-79	5.36E-77																			
+gene:AT1G27730	906.9276911	6.782087637	0.3594513531	18.86788735	2.10E-79	9.60E-77																			
+gene:AT2G03760	4469.852002	7.282629279	0.3871588122	18.81044432	6.20E-79	2.78E-76																			
+gene:AT1G59870	7634.50133	3.625056817	0.1928027116	18.80189748	7.29E-79	3.19E-76																			
+gene:AT2G34430	3468.189176	4.904550112	0.2635843223	18.60713896	2.81E-77	1.20E-74																			
+gene:AT2G04040	1552.393377	6.330205867	0.3443242508	18.38443227	1.75E-75	7.33E-73																			
+gene:AT1G10170	2407.892953	3.775230716	0.207818856	18.16596814	9.60E-74	3.93E-71																			
+gene:AT3G25250	996.3302676	8.853884955	0.4889042927	18.10964863	2.67E-73	1.07E-70																			
+gene:AT1G51760	2740.422937	4.791929754	0.2648309802	18.09429452	3.53E-73	1.39E-70																			
+gene:AT4G38540	701.5881455	5.46318046	0.3021794413	18.07925925	4.64E-73	1.79E-70																			
+gene:AT2G29460	1113.610858	9.577577549	0.5311025517	18.03338643	1.07E-72	4.02E-70																			
+gene:AT1G73080	2267.557803	4.109548222	0.2283608276	17.99585448	2.10E-72	7.77E-70																			
+gene:AT3G56400	1428.856393	4.230267771	0.2357385133	17.94474612	5.28E-72	1.92E-69																			
+gene:AT2G32240	5081.129029	2.923910152	0.1640273154	17.82575143	4.46E-71	1.59E-68																			
+gene:AT2G41110	1924.980932	4.249734214	0.2384857563	17.81965631	4.97E-71	1.74E-68																			
+gene:AT3G55970	692.0814145	7.507611492	0.4234572725	17.72932472	2.49E-70	8.56E-68																			
+gene:AT1G17380	837.8928324	6.091020018	0.3478623586	17.50985661	1.20E-68	4.07E-66																			
+gene:AT1G02920	788.9405921	7.828687311	0.4510129376	17.35801051	1.72E-67	5.69E-65																			
+gene:AT3G28940	2239.564831	3.683538356	0.2122329758	17.35610756	1.77E-67	5.79E-65																			
+gene:AT3G55950	843.5101297	6.393501492	0.3730838496	17.13690233	7.87E-66	2.53E-63																			
+gene:AT2G15480	1762.427787	6.206538289	0.3650178195	17.00338438	7.75E-65	2.45E-62																			
+gene:AT1G29920	2076.963626	4.489951777	0.2649300964	16.94768484	2.00E-64	6.21E-62																			
+gene:AT4G22690	1375.466456	5.474620779	0.3231300308	16.94246977	2.19E-64	6.68E-62																			
+gene:AT1G33590	2216.188723	4.584507951	0.2706158132	16.94102017	2.24E-64	6.74E-62																			
+gene:AT3G13100	698.806083	5.339192847	0.3175473302	16.81384895	1.93E-63	5.72E-61																			
+gene:AT1G74360	857.2248683	4.737466928	0.2832778613	16.72374575	8.80E-63	2.57E-60																			
+gene:AT1G66880	2564.118024	4.272626223	0.2555504436	16.71930662	9.48E-63	2.72E-60																			
+gene:AT2G15490	755.1009	8.190424338	0.4934566326	16.59806313	7.20E-62	2.04E-59																			
+gene:AT3G53260	5266.217746	4.217314964	0.2542603574	16.58660048	8.71E-62	2.43E-59																			
+gene:AT1G09970	6030.473269	3.312563579	0.2012589369	16.45921235	7.20E-61	1.98E-58																			
+gene:AT1G78850	3964.5333	4.462416131	0.2718923689	16.4124361	1.56E-60	4.22E-58																			
+gene:AT5G61010	1089.891052	4.94934801	0.3025136844	16.3607409	3.65E-60	9.75E-58																			
+gene:AT3G09440	3776.347775	3.313824253	0.2032388544	16.30507249	9.08E-60	2.39E-57																			
+gene:AT2G38790	657.8766051	8.838834384	0.5464340837	16.17548145	7.51E-59	1.95E-56																			
+gene:AT3G57530	1510.962779	4.528400987	0.281212052	16.10315403	2.42E-58	6.22E-56																			
+gene:AT1G17420	841.0494863	4.915830626	0.3056989024	16.08062897	3.49E-58	8.83E-56																			
+gene:AT1G55450	1234.831973	4.999733593	0.3110387482	16.07431107	3.86E-58	9.66E-56																			
+gene:AT3G16525	1241.515036	7.469613453	0.4654467323	16.04826704	5.88E-58	1.45E-55																			
+gene:AT2G26530	1122.950587	5.408534461	0.3377591262	16.01299282	1.04E-57	2.53E-55																			
+gene:AT2G04400	1903.740578	3.526274008	0.222690376	15.83487383	1.79E-56	4.30E-54																			
+gene:AT1G62300	685.256656	7.535671021	0.4760786567	15.82862604	1.97E-56	4.69E-54																			
+gene:AT3G22910	702.8972445	6.814706629	0.4315889597	15.78980759	3.66E-56	8.58E-54																			
+gene:AT3G54150	574.2738282	8.394396658	0.5358958557	15.66423134	2.66E-55	6.16E-53																			
+gene:AT4G08770	738.7799035	9.266114699	0.5927834357	15.63153445	4.44E-55	1.02E-52																			
+gene:AT5G42050	2961.957416	3.420733565	0.2194914636	15.58481368	9.23E-55	2.09E-52																			
+gene:AT3G19970	511.6133003	5.686794706	0.3659683442	15.53903444	1.89E-54	4.23E-52																			
+gene:AT4G35110	582.0235068	7.157452877	0.4627410726	15.46751153	5.75E-54	1.27E-51																			
+gene:AT5G18470	587.0682966	6.103161528	0.3962047868	15.40405803	1.54E-53	3.36E-51																			
+gene:AT3G41762	19391.47876	3.07350537	0.1997191091	15.38914019	1.94E-53	4.19E-51																			
+gene:AT5G05600	567.942351	7.760115413	0.5044230245	15.38414195	2.09E-53	4.47E-51																			
+gene:AT5G51830	1057.204022	4.520519295	0.2948093579	15.33370354	4.55E-53	9.63E-51																			
+gene:AT3G09010	557.590022	7.824579912	0.5151882416	15.18780764	4.26E-52	8.91E-50																			
+gene:AT1G69890	651.1547367	7.949135864	0.5240233606	15.16943034	5.64E-52	1.17E-49																			
+gene:AT5G27420	500.1410865	8.003157217	0.5277649776	15.16424461	6.10E-52	1.25E-49																			
+gene:AT5G66640	689.036356	8.135197299	0.5376548455	15.13089181	1.01E-51	2.05E-49																			
+gene:AT5G42830	869.0406843	9.96038696	0.6617401221	15.05181056	3.36E-51	6.74E-49																			
+gene:AT4G04490	537.9578681	5.80170959	0.3869320961	14.99412855	8.02E-51	1.59E-48																			
+gene:AT3G08720	830.8897919	4.659728801	0.3122182538	14.92458799	2.28E-50	4.48E-48																			
+gene:AT3G48090	1274.403254	3.865908129	0.2591128171	14.91978734	2.45E-50	4.76E-48																			
+gene:AT1G72330	1024.028244	5.367613951	0.3614466381	14.85036347	6.92E-50	1.33E-47																			
+
+Top 5 Enriched Pathways
+
+First Install and load gprofiler2
+if (!requireNamespace("gprofiler2", quietly = TRUE)) install.packages("gprofiler2")
+library(gprofiler2)
+
+#Extract the top 100 gene IDs
+> top_genes <- rownames(top100)
+> head(top_genes)
+[1] "gene:AT4G20830" "gene:AT2G38470" "gene:AT4G20835" "gene:AT3G26830" "gene:AT1G05680" "gene:AT2G41105"
+
+>  library(gprofiler2)
+Warning message:
+package ‘gprofiler2’ was built under R version 4.5.1 
+
+> # run enrichment analysis
+> gostres <- gost(query = top_genes, organism = "athaliana")
+No results to show
+Please make sure that the organism is correct or set significant = FALSE
+> # Remove 'gene:' prefix from gene IDs
+> clean_genes <- sub("^gene:", "", top_genes)
+> 
+> # Run enrichment again, include all results
+> gostres <- gost(query = clean_genes, organism = "athaliana", significant = FALSE)
+> 
+> # Check top 5 pathways
+> top5_pathways <- gostres$result[order(gostres$result$p_value), ][1:5, ]
+> top5_pathways[, c("term_name", "source", "p_value", "intersection_size")]
+                      term_name source      p_value intersection_size
+1            response to stress  GO:BP 1.301017e-23                58
+2          response to chemical  GO:BP 1.436372e-22                52
+3          response to stimulus  GO:BP 3.376381e-21                67
+4 response to external stimulus  GO:BP 3.918966e-17                37
+5    response to other organism  GO:BP 3.938361e-16                34
+
+ Rank     Pathway                     Source  Genes in Pathway 
+   
+  1     response to stress             GO:BP   58               
+  2     response to chemical           GO:BP   52               
+  3     response to stimulus           GO:BP   67               
+  4     response to external stimulus  GO:BP   37               
+  5     response to other organism     GO:BP   34   
